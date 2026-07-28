@@ -1,4 +1,10 @@
 require('dotenv').config();
+const dns = require('dns');
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+} catch (e) {
+  console.warn('DNS override failed:', e.message);
+}
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
@@ -258,7 +264,8 @@ app.post('/api/enquiry', async (req, res) => {
 
     const logoPath = path.join(__dirname, '../frontend/src/assets/logo.png');
     const now = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long', timeStyle: 'short' });
-    const firstName = (name || 'Guest').split(' ')[0];
+    const displayName = (name && name !== 'Newsletter Subscriber' && name !== 'Newsletter') ? name.split(' ')[0] : '';
+    const greetingText = displayName ? `Thank You, ${displayName}!` : 'Thank You!';
 
     // Admin HTML email
     const adminHtml = `<!DOCTYPE html>
@@ -285,7 +292,7 @@ app.post('/api/enquiry', async (req, res) => {
     </table>
   </td></tr>
   <tr><td style="padding:0 28px 24px;text-align:center;">
-    <a href="mailto:${email}" style="display:inline-block;background:#B71C1C;color:#fff;text-decoration:none;padding:10px 26px;border-radius:6px;font-size:13px;font-weight:600;">Reply to ${firstName}</a>
+    <a href="mailto:${email}" style="display:inline-block;background:#B71C1C;color:#fff;text-decoration:none;padding:10px 26px;border-radius:6px;font-size:13px;font-weight:600;">Reply to ${displayName || 'User'}</a>
   </td></tr>
   <tr><td style="padding:13px 28px;background:#F7F7F7;border-top:1px solid #E5E5E5;text-align:center;">
     <p style="color:#bbb;font-size:11px;margin:0;">Brassica World &nbsp;&middot;&nbsp; Admin Notification</p>
@@ -304,12 +311,12 @@ app.post('/api/enquiry', async (req, res) => {
 <table width="560" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.09);">
   <tr><td style="background:#B71C1C;padding:30px 28px;text-align:center;">
     <img src="cid:brassica-logo" alt="Brassica World" width="70" style="display:block;margin:0 auto 14px;">
-    <h1 style="color:#fff;margin:0;font-size:20px;font-weight:700;">Thank You, ${firstName}!</h1>
+    <h1 style="color:#fff;margin:0;font-size:20px;font-weight:700;">${greetingText}</h1>
     <p style="color:rgba(255,255,255,0.80);margin:8px 0 0;font-size:13px;line-height:1.6;">We have received your enquiry and<br>will get back to you shortly.</p>
   </td></tr>
   <tr><td style="height:3px;background:linear-gradient(90deg,#C8960C,#F0C040,#C8960C);"></td></tr>
   <tr><td style="padding:28px;">
-    <p style="margin:0 0 18px;color:#444;font-size:13px;line-height:1.75;text-align:center;">Our team typically responds within <strong style="color:#B71C1C;">1 business day</strong>.</p>
+    <p style="margin:0 0 18px;color:#444;font-size:13px;line-height:1.75;text-align:center;">Our team typically responds within <strong style="color:#B71C1C;">1 - 2 days</strong>.</p>
     <table width="100%" cellpadding="0" cellspacing="0" style="border-left:3px solid #B71C1C;background:#FBF7F7;border-radius:0 6px 6px 0;margin-bottom:24px;">
       <tr><td style="padding:14px 18px;">
         <p style="margin:0 0 5px;font-size:10px;font-weight:700;color:#B71C1C;text-transform:uppercase;letter-spacing:0.8px;">Your Message</p>
@@ -317,14 +324,14 @@ app.post('/api/enquiry', async (req, res) => {
       </td></tr>
     </table>
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-      <a href="http://localhost:5173" style="display:inline-block;background:#B71C1C;color:#fff;text-decoration:none;padding:11px 28px;border-radius:6px;font-size:13px;font-weight:600;">Visit Brassica World</a>
+      <a href="https://www.brassicaworld.com/" style="display:inline-block;background:#B71C1C;color:#fff;text-decoration:none;padding:11px 28px;border-radius:6px;font-size:13px;font-weight:600;">Visit Brassica World</a>
     </td></tr></table>
   </td></tr>
   <tr><td style="background:#F7F7F7;padding:14px 28px;border-top:1px solid #EAEAEA;text-align:center;">
-    <p style="margin:0;color:#888;font-size:12px;">Questions? &nbsp;<a href="mailto:care@brassicaworld.com" style="color:#B71C1C;font-weight:600;text-decoration:none;">care@brassicaworld.com</a></p>
+    <p style="margin:0;color:#888;font-size:12px;">Questions? &nbsp;<a href="mailto:motovishindustries@gmail.com" style="color:#B71C1C;font-weight:600;text-decoration:none;">motovishindustries@gmail.com</a></p>
   </td></tr>
   <tr><td style="padding:14px 28px;text-align:center;">
-    <p style="color:#ccc;font-size:11px;margin:0;">© 2025 Brassica World &nbsp;&middot;&nbsp; FSSAI Approved &nbsp;&middot;&nbsp; ISO 22000 Certified</p>
+    <p style="color:#ccc;font-size:11px;margin:0;">© 2026 Brassica World®</p>
   </td></tr>
 </table>
 </td></tr>
