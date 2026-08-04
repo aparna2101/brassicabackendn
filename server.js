@@ -324,7 +324,7 @@ app.post('/api/enquiry', async (req, res) => {
       </td></tr>
     </table>
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-      <a href="https://www.brassicaworld.com/" style="display:inline-block;background:#B71C1C;color:#fff;text-decoration:none;padding:11px 28px;border-radius:6px;font-size:13px;font-weight:600;">Visit Brassica World</a>
+      <a href="https://brassicaworld.com/" style="display:inline-block;background:#B71C1C;color:#fff;text-decoration:none;padding:11px 28px;border-radius:6px;font-size:13px;font-weight:600;">Visit Brassica World</a>
     </td></tr></table>
   </td></tr>
   <tr><td style="background:#F7F7F7;padding:14px 28px;border-top:1px solid #EAEAEA;text-align:center;">
@@ -338,7 +338,10 @@ app.post('/api/enquiry', async (req, res) => {
 </table>
 </body></html>`;
 
-    const logoAttachment = [{ filename: 'logo.png', path: logoPath, cid: 'brassica-logo' }];
+    const logoAttachment = [];
+    if (fs.existsSync(logoPath)) {
+      logoAttachment.push({ filename: 'logo.png', path: logoPath, cid: 'brassica-logo' });
+    }
 
     transporter.sendMail({
       from: '"Brassica World" <motovishindustries@gmail.com>',
